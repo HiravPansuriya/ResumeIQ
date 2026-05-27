@@ -156,30 +156,30 @@ export default function Register() {
             />
 
             {/* Password */}
-            <div className="relative">
-              <Input
-                label="Password"
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                icon={<HiLockClosed className="h-4 w-4" />}
-                required
-                autoComplete="new-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-[38px] text-gray-500 transition-colors hover:text-gray-300 cursor-pointer"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? (
-                  <HiEyeSlash className="h-4 w-4" />
-                ) : (
-                  <HiEye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
+            <Input
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              icon={<HiLockClosed className="h-4 w-4" />}
+              trailingAction={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="text-gray-500 transition-colors hover:text-gray-300 cursor-pointer"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <HiEyeSlash className="h-4 w-4" />
+                  ) : (
+                    <HiEye className="h-4 w-4" />
+                  )}
+                </button>
+              }
+              required
+              autoComplete="new-password"
+            />
 
             {/* Password strength indicator */}
             {password.length > 0 && (
@@ -206,35 +206,35 @@ export default function Register() {
             )}
 
             {/* Confirm Password */}
-            <div className="relative">
-              <Input
-                label="Confirm Password"
-                type={showConfirm ? "text" : "password"}
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                icon={<HiLockClosed className="h-4 w-4" />}
-                required
-                autoComplete="new-password"
-                error={
-                  confirmPassword && confirmPassword !== password
-                    ? "Passwords do not match"
-                    : undefined
-                }
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirm((v) => !v)}
-                className="absolute right-3 top-[38px] text-gray-500 transition-colors hover:text-gray-300 cursor-pointer"
-                aria-label={showConfirm ? "Hide password" : "Show password"}
-              >
-                {showConfirm ? (
-                  <HiEyeSlash className="h-4 w-4" />
-                ) : (
-                  <HiEye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
+            <Input
+              label="Confirm Password"
+              type={showConfirm ? "text" : "password"}
+              placeholder="••••••••"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              icon={<HiLockClosed className="h-4 w-4" />}
+              trailingAction={
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((v) => !v)}
+                  className="text-gray-500 transition-colors hover:text-gray-300 cursor-pointer"
+                  aria-label={showConfirm ? "Hide password" : "Show password"}
+                >
+                  {showConfirm ? (
+                    <HiEyeSlash className="h-4 w-4" />
+                  ) : (
+                    <HiEye className="h-4 w-4" />
+                  )}
+                </button>
+              }
+              required
+              autoComplete="new-password"
+              error={
+                confirmPassword && confirmPassword !== password
+                  ? "Passwords do not match"
+                  : undefined
+              }
+            />
 
             <Button
               type="submit"

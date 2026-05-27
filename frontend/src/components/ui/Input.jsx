@@ -1,18 +1,21 @@
 import { forwardRef, useId } from "react";
 
 /**
- * Input — Styled dark input with label, icon, and validation error support.
+ * Input — Styled dark input with label, icon, validation error, and
+ *         optional trailing action (e.g. password visibility toggle).
  *
- * @param {string}      label       Optional label text
- * @param {string}      error       Error message (triggers red state)
- * @param {ReactNode}   icon        Leading icon element
- * @param {string}      className   Extra wrapper classes
+ * @param {string}      label           Optional label text
+ * @param {string}      error           Error message (triggers red state)
+ * @param {ReactNode}   icon            Leading icon element
+ * @param {ReactNode}   trailingAction  Optional trailing button / icon (e.g. eye toggle)
+ * @param {string}      className       Extra wrapper classes
  */
 const Input = forwardRef(function Input(
   {
     label,
     error,
     icon,
+    trailingAction,
     type = "text",
     placeholder,
     value,
@@ -36,9 +39,9 @@ const Input = forwardRef(function Input(
       )}
 
       <div className="relative">
-        {/* icon */}
+        {/* Leading icon */}
         {icon && (
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none z-10 w-5 h-5 flex items-center justify-center">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none z-10 flex items-center justify-center">
             {icon}
           </span>
         )}
@@ -56,8 +59,10 @@ const Input = forwardRef(function Input(
             "transition-all duration-200",
             /* focus glow */
             "focus:ring-2 focus:ring-cyan-400/30 focus:border-cyan-400/50",
-            /* conditional icon padding */
-            icon ? "pl-11 pr-4" : "px-4",
+            /* left padding: extra space when icon present */
+            icon ? "pl-12" : "px-4",
+            /* right padding: extra space when trailing action present */
+            trailingAction ? "pr-12" : icon ? "pr-4" : "",
             /* error vs default border */
             error
               ? "border-red-500/60 focus:ring-red-400/30 focus:border-red-400/50"
@@ -67,6 +72,13 @@ const Input = forwardRef(function Input(
             .join(" ")}
           {...rest}
         />
+
+        {/* Trailing action (e.g. password visibility toggle) */}
+        {trailingAction && (
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center">
+            {trailingAction}
+          </span>
+        )}
       </div>
 
       {error && <p className="text-xs text-red-400 mt-0.5">{error}</p>}

@@ -102,30 +102,30 @@ export default function Login() {
               autoComplete="email"
             />
 
-            <div className="relative">
-              <Input
-                label="Password"
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                icon={<HiLockClosed className="h-4 w-4" />}
-                required
-                autoComplete="current-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-[38px] text-gray-500 transition-colors hover:text-gray-300 cursor-pointer"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? (
-                  <HiEyeSlash className="h-4 w-4" />
-                ) : (
-                  <HiEye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
+            <Input
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              icon={<HiLockClosed className="h-4 w-4" />}
+              trailingAction={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="text-gray-500 transition-colors hover:text-gray-300 cursor-pointer"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <HiEyeSlash className="h-4 w-4" />
+                  ) : (
+                    <HiEye className="h-4 w-4" />
+                  )}
+                </button>
+              }
+              required
+              autoComplete="current-password"
+            />
 
             {/* Remember me */}
             <div className="flex items-center justify-between">

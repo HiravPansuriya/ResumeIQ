@@ -287,6 +287,9 @@ body {
 
 /* ──────────────────────────────────────────────────────────────
    Form Inputs — Dark Theme
+   NOTE: We intentionally do NOT set padding here so that
+   Tailwind utility classes (pl-11, px-4, etc.) on the Input
+   component can control padding without specificity conflicts.
    ────────────────────────────────────────────────────────────── */
 input,
 select,
@@ -297,7 +300,6 @@ textarea {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-color);
   border-radius: 0.75rem;
-  padding: 0.625rem 1rem;
   outline: none;
   transition: all 0.3s ease;
 }
@@ -318,10 +320,14 @@ textarea::placeholder {
 select {
   cursor: pointer;
   appearance: none;
+  padding: 0.625rem 2.5rem 0.625rem 1rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
-  padding-right: 2.5rem;
+}
+
+textarea {
+  padding: 0.625rem 1rem;
 }
 
 /* ──────────────────────────────────────────────────────────────
