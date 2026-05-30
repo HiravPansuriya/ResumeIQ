@@ -155,8 +155,8 @@ const resumeSlice = createSlice({
       })
       .addCase(deleteResume.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.resumes = state.resumes.filter((r) => r._id !== action.payload);
-        if (state.currentResume?._id === action.payload) {
+        state.resumes = state.resumes.filter((r) => r.id !== action.payload);
+        if (state.currentResume?.id === action.payload) {
           state.currentResume = null;
         }
       })

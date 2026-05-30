@@ -21,8 +21,8 @@ export const loginUser = createAsyncThunk(
   async ({ email, password }, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/api/auth/login', { email, password });
-      // Backend returns { token, name, email } — construct user object
-      const user = { name: data.name, email: data.email };
+      // Backend returns { token, name, email, provider, createdAt } — construct user object
+      const user = { name: data.name, email: data.email, provider: data.provider, createdAt: data.createdAt };
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(user));
       return { token: data.token, user };
@@ -43,8 +43,8 @@ export const registerUser = createAsyncThunk(
         email,
         password,
       });
-      // Backend returns { token, name, email } — construct user object
-      const user = { name: data.name, email: data.email };
+      // Backend returns { token, name, email, provider, createdAt } — construct user object
+      const user = { name: data.name, email: data.email, provider: data.provider, createdAt: data.createdAt };
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(user));
       return { token: data.token, user };

@@ -51,7 +51,7 @@ export default function Profile() {
   // Detect provider
   const isGoogleAuth = useMemo(() => {
     // Heuristic: if user was set via OAuth redirect or has a Google-like structure
-    return user?.provider === 'google' || !!user?.googleId;
+    return user?.provider?.toLowerCase() === 'google' || !!user?.googleId || !!user?.providerId;
   }, [user]);
 
   const handleLogout = () => {

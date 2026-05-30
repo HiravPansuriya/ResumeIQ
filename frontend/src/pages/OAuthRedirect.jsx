@@ -22,9 +22,11 @@ export default function OAuthRedirect() {
     const token = searchParams.get("token");
     const name = searchParams.get("name");
     const email = searchParams.get("email");
+    const provider = searchParams.get("provider");
+    const createdAt = searchParams.get("createdAt");
 
     if (token) {
-      const user = { name: name || "", email: email || "" };
+      const user = { name: name || "", email: email || "", provider: provider || "GOOGLE", createdAt };
       dispatch(setCredentials({ token, user }));
       navigate("/dashboard", { replace: true });
     } else {
