@@ -1,5 +1,6 @@
 package com.resumeiq.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -15,6 +16,7 @@ public class Resume {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
@@ -24,4 +26,8 @@ public class Resume {
     private String filePath;
     @Column(columnDefinition = "TEXT")
     private String extractedText;
+
+    @JsonIgnore
+    @OneToOne(mappedBy = "resume", cascade = CascadeType.ALL, orphanRemoval = true)
+    private AnalysisResult analysisResult;
 }

@@ -26,6 +26,14 @@ public class User implements UserDetails {
     private Role role;
     private String provider; // LOCAL or GOOGLE
     private String providerId;
+    
+    @Column(name = "created_at", updatable = false)
+    private java.time.LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = java.time.LocalDateTime.now();
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

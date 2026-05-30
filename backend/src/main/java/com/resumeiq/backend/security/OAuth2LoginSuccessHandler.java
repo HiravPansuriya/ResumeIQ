@@ -47,6 +47,9 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         String jwt = jwtService.generateToken(user);
-        response.sendRedirect(frontendUrl + "/oauth2/redirect?token=" + jwt + "&name=" + name + "&email=" + email);
+        
+        String createdAtStr = user.getCreatedAt() != null ? user.getCreatedAt().toString() : java.time.LocalDateTime.now().toString();
+
+        response.sendRedirect(frontendUrl + "/oauth2/redirect?token=" + jwt + "&name=" + java.net.URLEncoder.encode(name, java.nio.charset.StandardCharsets.UTF_8) + "&email=" + java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8) + "&provider=" + user.getProvider() + "&createdAt=" + createdAtStr);
     }
 }
