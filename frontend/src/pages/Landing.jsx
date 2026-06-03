@@ -43,12 +43,6 @@ const features = [
   },
 ];
 
-const stats = [
-  { value: "10,000+", label: "Resumes Analyzed" },
-  { value: "95%", label: "Accuracy Rate" },
-  { value: "50+", label: "Skills Detected" },
-];
-
 /* ────────────────────────────────────────────────────────────
    Landing Page Component
    ──────────────────────────────────────────────────────────── */
@@ -140,22 +134,6 @@ export default function Landing() {
               Login
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════
-         STATS SECTION
-         ══════════════════════════════════════════════════════ */}
-      <section className="px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-screen-md grid-cols-3 gap-6">
-          {stats.map(({ value, label }) => (
-            <div key={label} className="text-center">
-              <p className="text-3xl font-bold gradient-text sm:text-4xl">
-                {value}
-              </p>
-              <p className="mt-1 text-sm text-gray-400">{label}</p>
-            </div>
-          ))}
         </div>
       </section>
 

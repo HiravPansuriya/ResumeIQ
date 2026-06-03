@@ -4,10 +4,38 @@ import api from '../api/axios';
 // ---------------------------------------------------------------------------
 // Helpers – read persisted auth from localStorage
 // ---------------------------------------------------------------------------
-const storedToken = localStorage.getItem('token');
+const isTokenExpired = (token) => {
+  if (!token) return true;
+  try {
+    const payloadBase64Url = token.split('.')[1];
+    const payloadBase64 = payloadBase64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(payloadBase64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join(''),
+    );
+    const decodedPayload = JSON.parse(jsonPayload);
+    const exp = decodedPayload.exp;
+    if (!exp) return false;
+    // Date.now() is in ms, exp is in seconds
+    return Date.now() >= exp * 1000;
+  } catch (e) {
+    return true;
+  }
+};
+
+let storedToken = localStorage.getItem('token');
+if (isTokenExpired(storedToken)) {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  storedToken = null;
+}
+
 const storedUser = (() => {
   try {
-    return JSON.parse(localStorage.getItem('user'));
+    const user = localStorage.getItem('user');
+    return user ? JSON.parse(user) : null;
   } catch {
     return null;
   }

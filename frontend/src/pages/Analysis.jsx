@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   HiArrowLeft,
@@ -18,21 +18,13 @@ import ATSScoreGauge from '../components/charts/ATSScoreGauge';
 import ScoreBreakdown from '../components/features/ScoreBreakdown';
 import SkillTags from '../components/features/SkillTags';
 
-import { fetchAnalysis, clearAnalysis } from '../store/analysisSlice';
+import { fetchAnalysis, analyzeResume, clearAnalysis } from '../store/analysisSlice';
 import { fetchResumeById, clearCurrentResume } from '../store/resumeSlice';
-import { formatDate } from '../utils/helpers';
+import { formatDate, parseTextList } from '../utils/helpers';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-function parseTextList(text) {
-  if (!text) return [];
-  return text
-    .split(/[,\n.]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
 function simulateBreakdown(atsScore) {
   if (atsScore == null) return {};
   const base = Number(atsScore);
@@ -53,6 +45,8 @@ export default function Analysis() {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [searchParams] = useSearchParams();
+  const isReanalyze = searchParams.get('reanalyze') === 'true';
 
   const {
     currentAnalysis,
@@ -70,7 +64,11 @@ export default function Analysis() {
   // Fetch data on mount
   useEffect(() => {
     if (id) {
-      dispatch(fetchAnalysis(id));
+      if (isReanalyze) {
+        dispatch(analyzeResume(id));
+      } else {
+        dispatch(fetchAnalysis(id));
+      }
       dispatch(fetchResumeById(id));
     }
 
@@ -78,13 +76,15 @@ export default function Analysis() {
       dispatch(clearAnalysis());
       dispatch(clearCurrentResume());
     };
-  }, [id, dispatch]);
+  }, [id, dispatch, isReanalyze]);
 
   const isLoading = analysisLoading || resumeLoading;
 
   // Derived
   const missingSkills = parseTextList(currentAnalysis?.missingSkills);
   const suggestions = parseTextList(currentAnalysis?.suggestions);
+  const projectRecommendations = parseTextList(currentAnalysis?.projectRecommendations);
+  const interviewQuestions = parseTextList(currentAnalysis?.interviewQuestions);
   const breakdown = currentAnalysis
     ? simulateBreakdown(currentAnalysis.atsScore)
     : {};
@@ -95,7 +95,9 @@ export default function Analysis() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-4">
           <Loader size="lg" />
-          <p className="text-sm text-gray-400">Loading analysis…</p>
+          <p className="text-sm text-gray-400">
+            {isReanalyze ? 'Re-analyzing resume…' : 'Loading analysis…'}
+          </p>
         </div>
       </div>
     );
@@ -216,6 +218,46 @@ export default function Analysis() {
               >
                 <HiLightBulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                 <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {/* ── Project Recommendations ────────────────────────────── */}
+      {projectRecommendations.length > 0 && (
+        <Card gradient className="animate-slideUp" style={{ animationDelay: '340ms' }}>
+          <h3 className="text-base font-semibold text-gray-200 mb-4">
+            Project Recommendations
+          </h3>
+          <ul className="space-y-3">
+            {projectRecommendations.map((proj, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-3 text-sm text-gray-300"
+              >
+                <HiLightBulb className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
+                <span>{proj}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {/* ── Interview Questions ────────────────────────────────── */}
+      {interviewQuestions.length > 0 && (
+        <Card gradient className="animate-slideUp" style={{ animationDelay: '360ms' }}>
+          <h3 className="text-base font-semibold text-gray-200 mb-4">
+            Interview Questions
+          </h3>
+          <ul className="space-y-3">
+            {interviewQuestions.map((q, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-3 text-sm text-gray-300"
+              >
+                <span className="font-bold text-indigo-400">Q:</span>
+                <span>{q}</span>
               </li>
             ))}
           </ul>

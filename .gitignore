@@ -20,11 +20,8 @@ Thumbs.db
 # Environment
 .env
 *.env
+backend/venv/
+backend/generate_backend.py
 
 # Maven
 .mvn/wrapper/maven-wrapper.jar
-
-# Python
-ai/venv/
-__pycache__/
-*.pyc

@@ -26,6 +26,15 @@ public class AnalysisController {
         return ResponseEntity.ok(analysisService.analyze(resume));
     }
     
+    @GetMapping("/analysis/{resumeId}")
+    public ResponseEntity<AnalysisResult> getAnalysis(@PathVariable Long resumeId, @AuthenticationPrincipal User user) {
+        // Verify resume ownership
+        resumeService.getResume(resumeId, user.getId());
+        return analysisService.getAnalysisByResumeId(resumeId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+    
     @PostMapping("/match-job")
     public ResponseEntity<AnalysisResult> matchJob(@RequestBody JobMatchRequest request, @AuthenticationPrincipal User user) {
         Resume resume = resumeService.getResume(request.getResumeId(), user.getId());

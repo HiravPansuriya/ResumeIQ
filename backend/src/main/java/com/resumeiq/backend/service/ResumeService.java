@@ -23,7 +23,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ResumeService {
     private final ResumeRepository resumeRepository;
-    private final ParsingService parsingService;
+    private final ResumeTextExtractionService textExtractionService;
     private final Cloudinary cloudinary;
 
     public Resume uploadResume(MultipartFile file, User user) throws Exception {
@@ -36,8 +36,8 @@ public class ResumeService {
         // Get the url from Cloudinary
         String cloudinaryUrl = uploadResult.get("secure_url").toString();
 
-        // Parse text locally using Tika
-        String extractedText = parsingService.parseFile(file);
+        // Parse text locally using PDFBox/POI
+        String extractedText = textExtractionService.extractText(file);
 
         Resume resume = Resume.builder()
                 .user(user)

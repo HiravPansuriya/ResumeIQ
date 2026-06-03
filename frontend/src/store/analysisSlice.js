@@ -8,7 +8,7 @@ export const analyzeResume = createAsyncThunk(
   'analysis/analyzeResume',
   async (resumeId, { rejectWithValue }) => {
     try {
-      const { data } = await api.post('/api/analyze', { resumeId });
+      const { data } = await api.post(`/api/analyze/${resumeId}`);
       return data;
     } catch (err) {
       return rejectWithValue(

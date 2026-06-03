@@ -6,4 +6,6 @@ import lombok.Data;
 public class DashboardStatsResponse {
     private long totalResumes;
     private double averageAtsScore;
+    private double latestScore;
+    private long totalJobMatches;
 }

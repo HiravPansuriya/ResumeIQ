@@ -77,13 +77,8 @@ export default function History() {
 
   // Re-analyze handler
   const handleReanalyze = useCallback(
-    async (resumeId) => {
-      try {
-        await api.post(`/api/analyze/${resumeId}`);
-        navigate(`/analysis/${resumeId}`);
-      } catch {
-        // silently fail, user can try from the analysis page
-      }
+    (resumeId) => {
+      navigate(`/analysis/${resumeId}?reanalyze=true`);
     },
     [navigate],
   );

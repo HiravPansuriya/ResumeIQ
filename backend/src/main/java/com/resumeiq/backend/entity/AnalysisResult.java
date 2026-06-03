@@ -30,4 +30,10 @@ public class AnalysisResult {
     
     @Column(columnDefinition = "TEXT")
     private String suggestions;
+
+    @Column(columnDefinition = "TEXT")
+    private String projectRecommendations;
+
+    @Column(columnDefinition = "TEXT")
+    private String interviewQuestions;
 }

@@ -3,9 +3,9 @@ spring:
     name: backend
 
   datasource:
-    url: jdbc:mysql://localhost:3306/resumeiq?createDatabaseIfNotExist=true
-    username: resumeuser
-    password: resume123
+    url: ${DB_URL:jdbc:mysql://localhost:3306/resumeiq?createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:resumeuser}
+    password: ${DB_PASSWORD:resume123}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -22,8 +22,8 @@ spring:
       client:
         registration:
           google:
-            client-id: 1011701046209-qkfdbsvfl17mgr0ba5jqps2h3k9v6qap.apps.googleusercontent.com
-            client-secret: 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
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
             scope:
               - email
               - profile
@@ -40,6 +40,11 @@ app:
     url: http://localhost:5173
 
 cloudinary:
-  cloud-name: ${CLOUDINARY_CLOUD_NAME:dsaxmgnom}
-  api-key: ${CLOUDINARY_API_KEY:448559182353475}
-  api-secret: ${CLOUDINARY_API_SECRET:yjLUTVfhXtqbvkzNq4uD3_YVG-U}
+  cloud-name: ${CLOUDINARY_CLOUD_NAME}
+  api-key: ${CLOUDINARY_API_KEY}
+  api-secret: ${CLOUDINARY_API_SECRET}
+
+gemini:
+  api:
+    key: ${GEMINI_API_KEY}
+    url: ${GEMINI_API_URL:https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent}

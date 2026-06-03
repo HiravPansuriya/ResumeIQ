@@ -1,7 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setCredentials, logoutUser } from "./store/authSlice";
 
 // Layout
 import Layout from "./components/layout/Layout";
@@ -18,6 +17,16 @@ import JobMatch from "./pages/JobMatch";
 import History from "./pages/History";
 import Profile from "./pages/Profile";
 
+const ProtectedRoute = ({ token, children }) => {
+  if (!token) return <Navigate to="/login" replace />;
+  return children;
+};
+
+const AuthRoute = ({ token, children }) => {
+  if (token) return <Navigate to="/dashboard" replace />;
+  return children;
+};
+
 function App() {
   const dispatch = useDispatch();
   const { token } = useSelector((state) => state.auth);
@@ -27,34 +36,24 @@ function App() {
     // For now we just rely on Redux state.
   }, [dispatch]);
 
-  const ProtectedRoute = ({ children }) => {
-    if (!token) return <Navigate to="/login" replace />;
-    return children;
-  };
-
-  const AuthRoute = ({ children }) => {
-    if (token) return <Navigate to="/dashboard" replace />;
-    return children;
-  };
-
   return (
     <Router>
       <Routes>
         {/* Public Routes (No Layout or custom Header in Landing) */}
         <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<AuthRoute><Login /></AuthRoute>} />
-        <Route path="/register" element={<AuthRoute><Register /></AuthRoute>} />
+        <Route path="/login" element={<AuthRoute token={token}><Login /></AuthRoute>} />
+        <Route path="/register" element={<AuthRoute token={token}><Register /></AuthRoute>} />
         <Route path="/oauth2/redirect" element={<OAuthRedirect />} />
         
         {/* Protected Routes inside Layout */}
         <Route element={<Layout />}>
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
-          <Route path="/analysis/:id" element={<ProtectedRoute><Analysis /></ProtectedRoute>} />
-          <Route path="/analysis" element={<ProtectedRoute><Analysis /></ProtectedRoute>} />
-          <Route path="/job-match" element={<ProtectedRoute><JobMatch /></ProtectedRoute>} />
-          <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute token={token}><Dashboard /></ProtectedRoute>} />
+          <Route path="/upload" element={<ProtectedRoute token={token}><Upload /></ProtectedRoute>} />
+          <Route path="/analysis/:id" element={<ProtectedRoute token={token}><Analysis /></ProtectedRoute>} />
+          <Route path="/analysis" element={<ProtectedRoute token={token}><Analysis /></ProtectedRoute>} />
+          <Route path="/job-match" element={<ProtectedRoute token={token}><JobMatch /></ProtectedRoute>} />
+          <Route path="/history" element={<ProtectedRoute token={token}><History /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute token={token}><Profile /></ProtectedRoute>} />
         </Route>
       </Routes>
     </Router>

@@ -9,7 +9,6 @@ import {
   HiMagnifyingGlass,
   HiBriefcase,
   HiClock,
-  HiArrowTrendingUp,
   HiArrowRight,
 } from 'react-icons/hi2';
 
@@ -19,23 +18,15 @@ import Badge from '../components/ui/Badge';
 import Loader from '../components/ui/Loader';
 import SkillsChart from '../components/charts/SkillsChart';
 import TrendChart from '../components/charts/TrendChart';
+import RadarChart from '../components/charts/RadarChart';
 
 import { fetchDashboardStats, fetchChartData } from '../store/analysisSlice';
 import { fetchResumeHistory } from '../store/resumeSlice';
-import { formatDate, getScoreColor, getScoreLabel } from '../utils/helpers';
+import { formatDate } from '../utils/helpers';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-/** Parse comma / newline separated string into an array of trimmed tokens. */
-function parseTextList(text) {
-  if (!text) return [];
-  return text
-    .split(/[,\n]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
 
 /** Generate a simulated score breakdown from a single ATS score. */
 function simulateBreakdown(atsScore) {
@@ -132,20 +123,22 @@ export default function Dashboard() {
   }, [dashboardStats]);
 
   const trendData = useMemo(() => {
-    if (chartData?.trendData) return chartData.trendData;
-    // Build from resume history if no chart endpoint
-    return (resumes ?? [])
+    if (chartData?.trendData && chartData.trendData.length > 0) return chartData.trendData;
+    // Build from resume history if no chart endpoint or empty
+    if (!resumes || resumes.length === 0) return [];
+    
+    return [...resumes]
       .filter((r) => r.uploadDate)
       .slice(0, 10)
       .reverse()
-      .map((r, i) => ({
+      .map((r) => ({
         date: formatDate(r.uploadDate),
-        score: r.atsScore ?? 50 + Math.round(Math.random() * 30),
+        score: r.atsScore ?? 0,
       }));
   }, [chartData, resumes]);
 
   const skillsData = useMemo(() => {
-    if (chartData?.skillsData) return chartData.skillsData;
+    if (chartData?.skillsData && chartData.skillsData.length > 0) return chartData.skillsData;
     // Mock skills if no data
     return [
       { name: 'JavaScript', value: 28 },
@@ -156,6 +149,22 @@ export default function Dashboard() {
       { name: 'SQL', value: 8 },
     ];
   }, [chartData]);
+
+  const radarData = useMemo(() => {
+    if (chartData?.radarData && chartData.radarData.length > 0) return chartData.radarData;
+    
+    // Generate from breakdown if available, else mock
+    const score = typeof latestScore === 'number' ? latestScore : 75;
+    const breakdown = simulateBreakdown(score);
+    
+    return [
+      { subject: 'Keywords', value: breakdown.Keywords, fullMark: 100 },
+      { subject: 'Skills', value: breakdown.Skills, fullMark: 100 },
+      { subject: 'Experience', value: breakdown.Experience, fullMark: 100 },
+      { subject: 'Education', value: breakdown.Education, fullMark: 100 },
+      { subject: 'Formatting', value: breakdown.Formatting, fullMark: 100 },
+    ];
+  }, [chartData, latestScore]);
 
   // ── Loading state ───────────────────────────────────────────────
   if (isLoading && !dashboardStats && !resumes?.length) {
@@ -210,14 +219,18 @@ export default function Dashboard() {
         <StatCard
           icon={HiSparkles}
           label="Latest Score"
-          value={latestScore !== '--' ? `${latestScore}%` : '--'}
+          value={
+            dashboardStats?.latestScore != null && dashboardStats.latestScore > 0
+              ? `${Math.round(dashboardStats.latestScore)}%`
+              : '--'
+          }
           accent="bg-purple-500/15 text-purple-400"
           delay={160}
         />
         <StatCard
-          icon={HiArrowTrendingUp}
-          label="Total Analyses"
-          value={dashboardStats?.totalAnalyses ?? resumes?.length ?? 0}
+          icon={HiBriefcase}
+          label="Job Matches"
+          value={dashboardStats?.totalJobMatches ?? 0}
           accent="bg-emerald-500/15 text-emerald-400"
           delay={240}
         />
@@ -255,9 +268,12 @@ export default function Dashboard() {
         <h2 className="text-lg font-semibold text-gray-200 mb-4">
           Analytics
         </h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card gradient>
             <SkillsChart skills={skillsData} title="Skills Distribution" />
+          </Card>
+          <Card gradient>
+            <RadarChart data={radarData} title="Career Readiness" />
           </Card>
           <Card gradient>
             <TrendChart data={trendData} title="ATS Score Trend" />

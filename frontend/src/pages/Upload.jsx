@@ -21,20 +21,12 @@ import SkillTags from '../components/features/SkillTags';
 
 import { uploadResume, clearCurrentResume, setUploadProgress } from '../store/resumeSlice';
 import { clearAnalysis } from '../store/analysisSlice';
+import { parseTextList } from '../utils/helpers';
 import api from '../api/axios';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-/** Parse comma / newline / period-separated text into a trimmed array. */
-function parseTextList(text) {
-  if (!text) return [];
-  return text
-    .split(/[,\n.]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
 
 /** Generate a simulated score breakdown from a single ATS score. */
 function simulateBreakdown(atsScore) {

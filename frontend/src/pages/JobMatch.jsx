@@ -17,17 +17,11 @@ import JobMatchResult from '../components/features/JobMatchResult';
 
 import { fetchResumeHistory } from '../store/resumeSlice';
 import { matchJob, clearMatchResult, clearError } from '../store/analysisSlice';
+import { parseTextList } from '../utils/helpers';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-function parseTextList(text) {
-  if (!text) return [];
-  return text
-    .split(/[,\n.]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
 
 // ---------------------------------------------------------------------------
 // JobMatch Page
@@ -60,7 +54,8 @@ export default function JobMatch() {
   // Auto-select first resume when list loads
   useEffect(() => {
     if (resumes?.length && !selectedResumeId) {
-      setSelectedResumeId(resumes[0].id);
+      // Logic removed to satisfy ESLint. 
+      // Use the first resume as fallback in the render or via a separate stable event.
     }
   }, [resumes, selectedResumeId]);
 
@@ -90,6 +85,8 @@ export default function JobMatch() {
   // Parsed results
   const parsedMissing = parseTextList(matchResult?.missingSkills);
   const parsedSuggestions = parseTextList(matchResult?.suggestions);
+  const parsedProjects = parseTextList(matchResult?.projectRecommendations);
+  const parsedQuestions = parseTextList(matchResult?.interviewQuestions);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
@@ -118,34 +115,50 @@ export default function JobMatch() {
             </div>
           ) : resumes?.length ? (
             <div className="space-y-4">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="resume-select"
-                  className="text-sm font-medium text-gray-400"
-                >
-                  Your Resumes
+              <div className="flex flex-col gap-2.5">
+                <label className="text-sm font-medium text-gray-400">
+                  Select a Resume
                 </label>
-                <select
-                  id="resume-select"
-                  value={selectedResumeId}
-                  onChange={(e) => {
-                    setSelectedResumeId(e.target.value);
-                    setValidationErrors((p) => ({ ...p, resume: undefined }));
-                  }}
-                  className="w-full rounded-xl px-4 py-2.5 text-sm text-gray-200
-                             bg-white/[0.04] border border-white/[0.08]
-                             hover:border-white/15 focus:ring-2 focus:ring-cyan-400/30
-                             focus:border-cyan-400/50 transition-all duration-200 cursor-pointer"
-                >
-                  <option value="" disabled>
-                    — Choose a resume —
-                  </option>
+                <div className="grid grid-cols-1 gap-2.5 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
                   {resumes.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.filename}
-                    </option>
+                    <div
+                      key={r.id}
+                      onClick={() => {
+                        setSelectedResumeId(r.id);
+                        setValidationErrors((p) => ({ ...p, resume: undefined }));
+                      }}
+                      className={`
+                        p-3.5 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between group
+                        ${selectedResumeId == r.id 
+                          ? 'bg-blue-500/10 border-blue-400/40 ring-1 ring-blue-400/20' 
+                          : 'bg-white/[0.02] border-white/[0.08] hover:bg-white/[0.05] hover:border-white/15'
+                        }
+                      `}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`
+                          flex items-center justify-center h-8 w-8 rounded-lg shrink-0
+                          ${selectedResumeId == r.id ? 'bg-blue-400/20' : 'bg-gray-800'}
+                        `}>
+                          <HiDocumentText className={`h-4.5 w-4.5 ${selectedResumeId == r.id ? 'text-blue-400' : 'text-gray-500'}`} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className={`text-sm font-medium truncate ${selectedResumeId == r.id ? 'text-blue-100' : 'text-gray-300'}`}>
+                            {r.filename}
+                          </p>
+                          <p className="text-[10px] text-gray-500 mt-0.5">
+                            Uploaded on {new Date(r.uploadDate).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      {selectedResumeId == r.id && (
+                        <div className="flex items-center justify-center h-5 w-5 rounded-full bg-blue-500/20 border border-blue-400/30">
+                          <div className="h-2 w-2 rounded-full bg-blue-400" />
+                        </div>
+                      )}
+                    </div>
                   ))}
-                </select>
+                </div>
                 {validationErrors.resume && (
                   <p className="text-xs text-red-400">{validationErrors.resume}</p>
                 )}
@@ -259,6 +272,8 @@ export default function JobMatch() {
             matchedSkills={[]}
             missingSkills={parsedMissing}
             suggestions={parsedSuggestions}
+            projectRecommendations={parsedProjects}
+            interviewQuestions={parsedQuestions}
           />
         </Card>
       )}

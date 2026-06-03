@@ -74,3 +74,27 @@ export function formatFileSize(bytes) {
 
   return `${size} ${units[i]}`;
 }
+
+/**
+ * Parse a joined string into an array of items.
+ * Prioritizes ' | ' separator used in the backend.
+ * @param {string} text - The joined string
+ * @returns {string[]} Array of items
+ */
+export function parseTextList(text) {
+  if (!text) return [];
+
+  // Use ' | ' if present (new format)
+  if (text.includes(' | ')) {
+    return text
+      .split(' | ')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  // Fallback: split by comma or newline (avoiding dots to preserve sentences)
+  return text
+    .split(/[,\n]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}

@@ -124,7 +124,6 @@ export default function FileUpload({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              acceptedFiles.length = 0; // clear dropzone state
               onFileSelect?.(null);
             }}
             className="absolute top-3 right-3 p-1 rounded-lg text-gray-500
